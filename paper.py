@@ -63,6 +63,11 @@ Combine them:
 
 URL_PREFIX = "http://export.arxiv.org/api/query?"
 
+MAX_SLUG_LENGTH = 240
+SLUG_MAX_LENGTH_EXCEEDED_MESSAGE = """
+file name too long; falling back to compact template
+"""
+
 DOWNLOAD_FAIL_MESSAGE = """
 failed to download file; it is possible that the article was withdrawn
 """
@@ -295,6 +300,10 @@ for entry in entry_list:
                                                 title=slugified_title,
                                                 pub=publish_year,
                                                 updt=update_year)
+
+    if len(slug.encode()) > MAX_SLUG_LENGTH:
+        print(SLUG_MAX_LENGTH_EXCEEDED_MESSAGE, file=sys.stderr)
+        slug = f"{id_}-{slugify(authors[0])}-{slugified_title}"[:MAX_SLUG_LENGTH]
 
     print(f"""ID: {id_}
 Authors: {authors}
